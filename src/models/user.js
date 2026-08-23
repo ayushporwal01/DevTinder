@@ -40,14 +40,6 @@ const userSchema = new Schema(
     password: {
       type: String,
       required: true,
-      minLength: 8,
-      maxLength: 60,
-      trim: true,
-      validate(value) {
-        if (!validator.isStrongPassword(value)) {
-          throw new Error("Enter a strong password");
-        }
-      },
     },
     age: {
       type: Number,

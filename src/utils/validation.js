@@ -30,4 +30,18 @@ const validateEditProfileData = (req) => {
   return isEditAllowed;
 };
 
-module.exports = { validateSignUpData, validateEditProfileData };
+const validateEditPassword = (req) => {
+  const allowedFields = ["password"];
+
+  const fields = Object.keys(req.body);
+
+  return (
+    fields.length > 0 && fields.every((field) => allowedFields.includes(field))
+  );
+};
+
+module.exports = {
+  validateSignUpData,
+  validateEditProfileData,
+  validateEditPassword,
+};

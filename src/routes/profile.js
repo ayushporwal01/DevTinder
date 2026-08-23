@@ -1,7 +1,12 @@
 const express = require("express");
 const router = express.Router();
 const { userAuth } = require("../middlewares/auth");
-const { validateEditProfileData } = require("../utils/validation");
+const validator = require("validator");
+const bcrypt = require("bcrypt");
+const {
+  validateEditProfileData,
+  validateEditPassword,
+} = require("../utils/validation");
 
 router.get("/profile/view", userAuth, (req, res) => {
   try {
@@ -30,6 +35,39 @@ router.patch("/profile/edit", userAuth, async (req, res) => {
       message: `${user.firstName}, your profile updated successfully`,
       data: user,
     });
+  } catch (err) {
+    res.status(400).send("ERROR: " + err.message);
+  }
+});
+
+router.patch("/profile/password", userAuth, async (req, res) => {
+  try {
+    const isAllowedEditPassword = validateEditPassword(req);
+
+    if (!isAllowedEditPassword) {
+      throw new Error("Invalid Edit Request!");
+    }
+
+    const user = req.user;
+
+    const newPassword = req.body.password;
+
+    if (!validator.isStrongPassword(newPassword)) {
+      throw new Error("Enter a strong password");
+    }
+
+    const isSamePassword = await user.validatePassword(newPassword);
+
+    if (isSamePassword) {
+      throw new Error("New password cannot be same as the current password!");
+    }
+
+    const passwordHash = await bcrypt.hash(newPassword, 10);
+    user.password = passwordHash;
+
+    await user.save();
+
+    res.send("Password updated successfully!");
   } catch (err) {
     res.status(400).send("ERROR: " + err.message);
   }
