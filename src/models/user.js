@@ -49,7 +49,7 @@ const userSchema = new Schema(
     gender: {
       type: String,
       enum: {
-        values: ["male", "female", "others"],
+        values: ["Male", "Female", "Others"],
         message: "{VALUE} is not a valid gender",
       },
       // validate(value) {
@@ -67,7 +67,7 @@ const userSchema = new Schema(
     photoURL: {
       type: String,
       default:
-        "https://toppng.com/uploads/preview/circled-user-icon-user-pro-icon-11553397069rpnu1bqqup.png",
+        "https://i.pinimg.com/1200x/65/f4/d9/65f4d91a400d893d02d1151c4616bba5.jpg",
 
       validate(value) {
         if (!validator.isURL(value)) {

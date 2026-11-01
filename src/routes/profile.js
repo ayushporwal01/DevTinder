@@ -1,8 +1,9 @@
 const express = require("express");
 const router = express.Router();
-const { userAuth } = require("../middlewares/auth");
+const userAuth = require("../middlewares/auth");
 const validator = require("validator");
 const bcrypt = require("bcrypt");
+
 const {
   validateEditProfileData,
   validateEditPassword,

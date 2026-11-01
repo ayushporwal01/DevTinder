@@ -35,8 +35,15 @@ router.post("/signup", async (req, res) => {
       skills,
     });
 
-    await user.save();
-    res.send("User Added Successfully!");
+    const savedUser = await user.save();
+    //Create a JWT token
+    const token = await user.getJWT();
+
+    //Add the token to cookie and sends the response back to the user
+    res.cookie("token", token, {
+      maxAge: 7 * 24 * 60 * 60 * 1000, //7days
+    });
+    res.json({ message: "User Added Successfully!", data: savedUser });
   } catch (err) {
     res.status(400).send("ERROR: " + err.message);
   }
@@ -61,7 +68,8 @@ router.post("/login", async (req, res) => {
       res.cookie("token", token, {
         maxAge: 7 * 24 * 60 * 60 * 1000, //7days
       });
-      res.send("Login Successful!!");
+
+      res.send(user);
     } else {
       throw new Error("Invalid credentials");
     }
