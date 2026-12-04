@@ -36,8 +36,8 @@ router.get("/user/connections", userAuth, async (req, res) => {
     })
       .populate("fromUserId", USER_SAFE_DATA)
       .populate("toUserId", USER_SAFE_DATA);
-      
-    // Filter out rows referencing deleted users before reading ._id
+
+    // Filter out requests referencing deleted users before reading ._id
     const data = connectionRequests
       .filter((req) => req.fromUserId && req.toUserId)
       .map((req) =>
