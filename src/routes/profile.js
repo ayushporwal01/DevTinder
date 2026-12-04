@@ -18,7 +18,7 @@ router.get("/profile/view", userAuth, (req, res) => {
   }
 });
 
-router.patch("/profile/edit", userAuth, async (req, res) => {
+const editProfileHandler = async (req, res) => {
   try {
     const isEditAllowed = validateEditProfileData(req);
 
@@ -53,7 +53,11 @@ router.patch("/profile/edit", userAuth, async (req, res) => {
   } catch (err) {
     res.status(400).send("ERROR: " + err.message);
   }
-});
+};
+
+// Support both PATCH and POST so strict proxies/extensions cannot block profile saves
+router.patch("/profile/edit", userAuth, editProfileHandler);
+router.post("/profile/edit", userAuth, editProfileHandler);
 
 router.patch("/profile/password", userAuth, async (req, res) => {
   try {
