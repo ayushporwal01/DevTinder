@@ -4,9 +4,18 @@ const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const { validateSignUpData } = require("../utils/validation");
 
+//Cookie Config
+const cookieOptions = {
+  httpOnly: true,
+  secure: true,
+  sameSite: "none",
+  maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+};
+
+//Signup
 router.post("/signup", async (req, res) => {
   try {
-    //Validation of data
+    //Validation signup data
     validateSignUpData(req);
 
     const {
@@ -20,10 +29,10 @@ router.post("/signup", async (req, res) => {
       skills,
     } = req.body;
 
-    //Encrypt the password
+    //Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
-    //Creating a new user of the User model
+    //Creating a new user
     const user = new User({
       firstName,
       lastName,
@@ -36,19 +45,19 @@ router.post("/signup", async (req, res) => {
     });
 
     const savedUser = await user.save();
-    //Create a JWT token
+
+    //Generate JWT
     const token = await user.getJWT();
 
-    //Add the token to cookie and sends the response back to the user
-    res.cookie("token", token, {
-      maxAge: 7 * 24 * 60 * 60 * 1000, //7days
-    });
+    //Set auth cookie
+    res.cookie("token", token, cookieOptions);
     res.json({ message: "User Added Successfully!", data: savedUser });
   } catch (err) {
     res.status(400).send("ERROR: " + err.message);
   }
 });
 
+//Login
 router.post("/login", async (req, res) => {
   try {
     const { emailId, password } = req.body;
@@ -58,28 +67,35 @@ router.post("/login", async (req, res) => {
       throw new Error("Invalid credentials");
     }
 
+    //Compare password
     const isPassword = await user.validatePassword(password);
 
     if (isPassword) {
-      //Create a JWT token
+      //Generate JWT
       const token = await user.getJWT();
 
       //Add the token to cookie and sends the response back to the user
-      res.cookie("token", token, {
-        maxAge: 7 * 24 * 60 * 60 * 1000, //7days
-      });
+      res.cookie("token", token, cookieOptions);
 
-      res.send(user);
-    } else {
-      throw new Error("Invalid credentials");
+      res.json({
+        message: "Login Successful!",
+        data: user,
+      });
     }
   } catch (err) {
-    res.status(404).send("ERROR: " + err.message);
+    res.status(401).send("ERROR: " + err.message);
   }
 });
 
+//Logout
 router.post("/logout", (req, res) => {
-  res.clearCookie("token").send("Logout Successfull!!");
+  res.clearCookie("token", {
+    httpOnly: true,
+    secure: true,
+    sameSite: "none",
+  });
+
+  res.send("Logout Successfull!");
 });
 
 module.exports = router;
