@@ -11,7 +11,10 @@ app.use(express.json());
 app.use(cookieParser());
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: [
+      "http://localhost:5173",
+      "https://devtinder-web-ayush.vercel.app/",
+    ],
     credentials: true,
   }),
 );
@@ -33,8 +36,8 @@ app.get("/", (req, res) => {
 connectDB()
   .then(() => {
     console.log("Connection successfully established!");
-    app.listen(7777, () => {
-      console.log("Server is listening at port 7777");
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server is listening on port ${PORT}`);
     });
   })
   .catch((err) => {
