@@ -29,6 +29,13 @@ router.post("/signup", async (req, res) => {
       skills,
     } = req.body;
 
+    const existingUser = await User.findOne({ emailId });
+    if (existingUser) {
+      return res.status(409).json({
+        message: "Account already exists. Please login.",
+      });
+    }
+
     //Hash password
     const passwordHash = await bcrypt.hash(password, 10);
 
@@ -40,7 +47,7 @@ router.post("/signup", async (req, res) => {
       password: passwordHash,
       age,
       gender,
-      photoURL,
+      photoURL: photoURL?.trim() || undefined,
       skills,
     });
 

@@ -7,17 +7,22 @@ const connectDB = require("./config/database");
 const cookieParser = require("cookie-parser");
 const cors = require("cors");
 
-const PORT = process.env.PORT || 7777;
+const allowedOrigins = [
+  "http://localhost:5173",
+  "https://devtinder-web-ayush.vercel.app",
+];
 
-app.use(express.json());
-app.use(cookieParser());
+const PORT = process.env.PORT || 7777;
 
 app.use(
   cors({
-    origin: ["http://localhost:5173", "https://devtinder-web-ayush.vercel.app"],
+    origin: allowedOrigins,
     credentials: true,
   }),
 );
+
+app.use(express.json());
+app.use(cookieParser());
 
 const authRouter = require("./routes/auth");
 const profileRouter = require("./routes/profile");

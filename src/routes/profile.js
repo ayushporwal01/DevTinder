@@ -28,7 +28,21 @@ router.patch("/profile/edit", userAuth, async (req, res) => {
 
     const user = req.user;
 
-    Object.keys(req.body).forEach((field) => (user[field] = req.body[field]));
+    const allowedFields = [
+      "firstName",
+      "lastName",
+      "age",
+      "gender",
+      "photoURL",
+      "about",
+      "skills",
+    ];
+
+    allowedFields.forEach((field) => {
+      if (req.body[field] !== undefined) {
+        user[field] = req.body[field];
+      }
+    });
 
     await user.save();
 
