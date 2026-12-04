@@ -6,6 +6,15 @@ const jwt = require("jsonwebtoken");
 
 const bcrypt = require("bcrypt");
 
+const normalizeGender = (value) => {
+  if (typeof value !== "string" || !value.trim()) return value;
+  const normalized = value.trim().toLowerCase();
+  if (normalized === "male") return "Male";
+  if (normalized === "female") return "Female";
+  if (normalized === "others" || normalized === "other") return "Others";
+  return value.trim();
+};
+
 const userSchema = new Schema(
   {
     firstName: {
@@ -48,6 +57,9 @@ const userSchema = new Schema(
     },
     gender: {
       type: String,
+      trim: true,
+      // Normalize legacy lowercase values (e.g. "male") before enum validation
+      set: normalizeGender,
       enum: {
         values: ["Male", "Female", "Others"],
         message: "{VALUE} is not a valid gender",
@@ -100,6 +112,12 @@ userSchema.methods.validatePassword = async function (passwordEnteredByUser) {
 
   return isPasswordValid;
 };
+
+userSchema.pre("validate", function () {
+  if (this.gender) {
+    this.gender = normalizeGender(this.gender);
+  }
+});
 
 // Strip the hashed password whenever a user document is serialized to JSON
 userSchema.set("toJSON", {
