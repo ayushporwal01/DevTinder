@@ -77,18 +77,21 @@ router.post("/login", async (req, res) => {
     //Compare password
     const isPassword = await user.validatePassword(password);
 
-    if (isPassword) {
-      //Generate JWT
-      const token = await user.getJWT();
-
-      //Add the token to cookie and sends the response back to the user
-      res.cookie("token", token, cookieOptions);
-
-      res.json({
-        message: "Login Successful!",
-        data: user,
-      });
+    // Reject invalid passwords immediately instead of letting the request hang
+    if (!isPassword) {
+      throw new Error("Invalid credentials");
     }
+
+    //Generate JWT
+    const token = await user.getJWT();
+
+    //Add the token to cookie and sends the response back to the user
+    res.cookie("token", token, cookieOptions);
+
+    res.json({
+      message: "Login Successful!",
+      data: user,
+    });
   } catch (err) {
     res.status(401).send("ERROR: " + err.message);
   }

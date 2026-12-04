@@ -101,4 +101,12 @@ userSchema.methods.validatePassword = async function (passwordEnteredByUser) {
   return isPasswordValid;
 };
 
+// Strip the hashed password whenever a user document is serialized to JSON
+userSchema.set("toJSON", {
+  transform: (_doc, ret) => {
+    delete ret.password;
+    return ret;
+  },
+});
+
 module.exports = mongoose.model("User", userSchema);

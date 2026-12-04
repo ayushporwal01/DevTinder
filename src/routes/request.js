@@ -31,7 +31,7 @@ router.post("/request/send/:status/:toUserId", userAuth, async (req, res) => {
 
     if (!toUser) {
       return res.status(404).json({
-        message: "User not found!",
+        message: "User not found",
       });
     }
 
@@ -45,7 +45,7 @@ router.post("/request/send/:status/:toUserId", userAuth, async (req, res) => {
     if (existingConnectionRequest) {
       return res
         .status(400)
-        .send({ message: "Connection Request Already Sent!" });
+        .json({ message: "Connection Request Already Sent!" });
     }
 
     const connectionRequest = new ConnectionRequest({
@@ -61,8 +61,10 @@ router.post("/request/send/:status/:toUserId", userAuth, async (req, res) => {
       data,
     });
   } catch (err) {
-    res.status(404).send("ERROR: " + err.message);
-    console.log(err);
+    // Return JSON errors consistently across request routes
+    return res.status(400).json({
+      message: err.message,
+    });
   }
 });
 
@@ -75,8 +77,16 @@ router.post(
       const { status, requestId } = req.params;
 
       const allowedFields = ["accepted", "rejected"];
+      // Early return prevents falling through to the DB query after sending an error
       if (!allowedFields.includes(status)) {
-        res.status(400).json({ message: "Status not allowed" });
+        return res.status(400).json({ message: "Status not allowed" });
+      }
+
+      // Guard against malformed ObjectIds before querying MongoDB
+      if (!mongoose.isValidObjectId(requestId)) {
+        return res.status(400).json({
+          message: "Invalid request ID",
+        });
       }
 
       const connectionRequest = await ConnectionRequest.findOne({
@@ -85,8 +95,11 @@ router.post(
         status: "interested",
       });
 
+      // Early return prevents null dereference on connectionRequest.status below
       if (!connectionRequest) {
-        res.status(404).json({ message: "Connection request not found" });
+        return res
+          .status(404)
+          .json({ message: "Connection request not found" });
       }
 
       connectionRequest.status = status;
@@ -95,7 +108,7 @@ router.post(
 
       res.json({ message: "Connection request " + status, data });
     } catch (err) {
-      res.status(404).send("ERROR: ", err.message);
+      return res.status(400).json({ message: err.message });
     }
   },
 );

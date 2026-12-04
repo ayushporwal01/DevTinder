@@ -36,17 +36,21 @@ router.get("/user/connections", userAuth, async (req, res) => {
     })
       .populate("fromUserId", USER_SAFE_DATA)
       .populate("toUserId", USER_SAFE_DATA);
-
-    const data = connectionRequests.map((row) => {
-      if (row.fromUserId._id.equals(loggedInUser._id)) {
-        return row.toUserId;
-      }
-      return row.fromUserId;
-    });
+      
+    // Filter out rows referencing deleted users before reading ._id
+    const data = connectionRequests
+      .filter((req) => req.fromUserId && req.toUserId)
+      .map((req) =>
+        req.fromUserId._id.equals(loggedInUser._id)
+          ? req.toUserId
+          : req.fromUserId,
+      );
 
     res.json({ data });
   } catch (err) {
-    res.status(400).send("ERROR: " + err.message);
+    return res.status(400).json({
+      message: err.message,
+    });
   }
 });
 
@@ -54,9 +58,14 @@ router.get("/feed", userAuth, async (req, res) => {
   try {
     const loggedInUser = req.user;
 
-    const page = parseInt(req.query.page) || 1;
-    let limit = parseInt(req.query.limit) || 10;
-    limit = limit > 50 ? 50 : limit;
+    // Clamp pagination params so negative values cannot break MongoDB skip/limit
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(req.query.limit, 10) || 10),
+    );
+
     const skip = (page - 1) * limit;
 
     const connectionRequests = await ConnectionRequest.find({
