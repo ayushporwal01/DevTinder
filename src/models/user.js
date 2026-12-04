@@ -52,11 +52,6 @@ const userSchema = new Schema(
         values: ["Male", "Female", "Others"],
         message: "{VALUE} is not a valid gender",
       },
-      // validate(value) {
-      //   if (!["male", "female", "others"].includes(value)) {
-      //     throw new Error("Gender data is not valid!");
-      //   }
-      // },
     },
     about: {
       type: String,
